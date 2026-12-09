@@ -28,3 +28,15 @@ One entry per phase.
 - **Mocked:** real exports. No EE credentials on this machine (BLOCKERS #2).
 - **Tests:** 28 passed.
 
+## Phase 4: Frontend (done)
+- `/command`: full-screen map (flood extent, buildings-at-risk grid toggle, priority pins, team markers, road solid / boat dashed routes), ranked incident list (thumbnail, bilingual summary, satellite badge, rationale on expand), teams, Dispatch, sitrep, plan-version badge that flashes on re-plan, integration health chips, reset demo.
+- `/report`: photo capture/upload, GPS → EXIF → manual pin (map tap or demo pins), Urdu/English toggle, voice-note mic, confirmation screen with agent trace.
+- `/team?id=`: ordered stops with ETA and leg type, one-tap Google Maps navigation, status buttons (re-plan), "plan updated" banner + vibrate, FCM opt-in.
+- `/hazards`: live flood + 3 config previews rendered from the YAML.
+- "Show Google tech" toggle shows Powered-by labels on each component.
+- Maps: Google Maps JS (`@vis.gl/react-google-maps`, Data layer + AdvancedMarker + Polylines) when a key is set, else Leaflet + OSM with identical layers.
+- Live data: Firestore listeners (+ Anonymous Auth) when configured, else polling `GET /state`.
+- Verified visually with headless Chrome (screenshots in `docs/screenshots/`). `next build` and eslint pass.
+- Fixed during review: mock flood band was ~5 km off the real Sutlej course → realigned; demo points moved; maps follow late GPS fixes; no hardcoded hazard in the dashboard.
+- **Mocked:** Google Maps (no key → Leaflet), Firestore (→ polling).
+
