@@ -1,6 +1,15 @@
 {
   "_about": "RescueGrid by InitialCommitSiri — demo seed for the Punjab river floods (Kasur / Sutlej, Aug–Sep 2025). Teams and three demo incidents. Coordinates are approximate.",
   "hazard": "flood",
+  "scenario": {
+    "title_en": "Punjab river floods 2025 · Kasur / Sutlej",
+    "title_ur": "پنجاب دریائی سیلاب 2025 · قصور / ستلج",
+    "center": {
+      "lat": 31.04,
+      "lng": 74.42
+    },
+    "zoom": 11
+  },
   "teams": [
     {
       "id": "boat-1",
