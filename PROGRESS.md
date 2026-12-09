@@ -21,3 +21,10 @@ One entry per phase.
 - **Mocked:** Gemini (key returns 401, see BLOCKERS #1), Firestore (no credentials), Routes API (no key).
 - **Tests:** 27 passed (priority, geo, solver incl. boat-only + capacity overflow, hazards, e2e: 3 photos → EXIF → /dispatch → all assigned, voice + team-status re-plans, sitrep schema).
 
+## Phase 3: Earth Engine (done, run pending auth)
+- `geo/scripts/ee_flood_export.py`: headless Sentinel-1 VV change detection (nearest-peak pass, same-orbit pre-event median, 50 m focal median, −3 dB change and −16 dB water thresholds, JRC permanent water and SRTM slope > 5° masks, connected-pixel cleanup), vectorised and simplified; Open Buildings v3 (conf ≥ 0.70) centroids counted per 500 m cell inside the flood.
+- `geo/notebooks/flood_punjab_2025.ipynb`: generated from the script (`geo/scripts/build_notebook.py`) so the two never drift; self-contained for Colab with a geemap preview.
+- Loader prefers `geo/exports/*.geojson` over `geo/exports/mock/*` (tested).
+- **Mocked:** real exports. No EE credentials on this machine (BLOCKERS #2).
+- **Tests:** 28 passed.
+
