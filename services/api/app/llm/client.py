@@ -27,7 +27,18 @@ def gemini_available() -> bool:
     return time.time() >= _state["open_until"]
 
 
+def _request_specific(exc: BaseException) -> bool:
+    """400-class errors caused by one request (bad media, schema) must not disable Gemini for everyone."""
+    code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    return code in (400, 413, 415)
+
+
 def record_failure(exc: BaseException) -> None:
+    if _request_specific(exc):
+        with _lock:
+            _state["last_error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
+        log.warning("Gemini rejected one request (%s); falling back for this request only", type(exc).__name__)
+        return
     with _lock:
         _state["open_until"] = time.time() + COOL_OFF_S
         _state["last_error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
