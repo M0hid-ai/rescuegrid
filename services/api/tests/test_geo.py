@@ -28,3 +28,15 @@ def test_haversine_known_distance():
     # Lahore -> Kasur is roughly 50 km
     d = haversine_km(31.5204, 74.3587, 31.1187, 74.4507)
     assert 40 < d < 50
+
+
+def test_loader_prefers_real_export_over_mock(tmp_path):
+    from app.tools.geo import _pick
+
+    mock = tmp_path / "mock.geojson"
+    real = tmp_path / "real.geojson"
+    mock.write_text("{}", encoding="utf-8")
+    assert _pick(str(real), str(mock)) == (mock, "mock")
+    real.write_text("{}", encoding="utf-8")
+    assert _pick(str(real), str(mock)) == (real, "real")
+    assert _pick(None, None) == (None, "none")
