@@ -67,3 +67,60 @@ export class PcmPlayer {
     await this.ctx.close();
   }
 }
+
+/** Wrap 16-bit mono PCM in a WAV container (Gemini accepts audio/wav). */
+export function encodeWav(pcm: Int16Array, rate = 16000): Blob {
+  const header = new ArrayBuffer(44);
+  const v = new DataView(header);
+  const str = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  const dataBytes = pcm.length * 2;
+  str(0, "RIFF");
+  v.setUint32(4, 36 + dataBytes, true);
+  str(8, "WAVE");
+  str(12, "fmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); // PCM
+  v.setUint16(22, 1, true); // mono
+  v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  str(36, "data");
+  v.setUint32(40, dataBytes, true);
+  const body = new Uint8Array(dataBytes);
+  body.set(new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength));
+  return new Blob([header, body], { type: "audio/wav" });
+}
+
+/** Records the microphone as 16 kHz mono WAV using the PCM worklet. */
+export class WavRecorder {
+  private ctx: AudioContext | null = null;
+  private stream: MediaStream | null = null;
+  private chunks: Float32Array[] = [];
+
+  async start() {
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    this.ctx = new AudioContext();
+    await this.ctx.audioWorklet.addModule("/pcm-recorder-worklet.js");
+    const src = this.ctx.createMediaStreamSource(this.stream);
+    const node = new AudioWorkletNode(this.ctx, "pcm-recorder");
+    this.chunks = [];
+    node.port.onmessage = (ev: MessageEvent<Float32Array>) => this.chunks.push(ev.data);
+    src.connect(node);
+  }
+
+  async stop(): Promise<Blob> {
+    const rate = this.ctx?.sampleRate ?? 48000;
+    this.stream?.getTracks().forEach((t) => t.stop());
+    await this.ctx?.close().catch(() => {});
+    const total = this.chunks.reduce((n, c) => n + c.length, 0);
+    const merged = new Float32Array(total);
+    let o = 0;
+    for (const c of this.chunks) {
+      merged.set(c, o);
+      o += c.length;
+    }
+    this.chunks = [];
+    return encodeWav(floatTo16kPcm(merged, rate), 16000);
+  }
+}

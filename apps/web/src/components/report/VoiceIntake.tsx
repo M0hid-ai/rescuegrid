@@ -4,6 +4,7 @@
 // the IntakeAgent reads as audio and turns into the same structured triage.
 import { useEffect, useRef, useState } from "react";
 import { api, type IngestResult } from "@/lib/api";
+import { WavRecorder } from "@/lib/audio";
 import { useLang } from "@/lib/i18n";
 import { PoweredBy } from "@/lib/powered";
 import { useLiveVoice } from "./LiveVoice";
@@ -18,8 +19,7 @@ export function VoiceIntake({ loc, onDone }: Props) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const recRef = useRef<MediaRecorder | null>(null);
-  const chunks = useRef<Blob[]>([]);
+  const recRef = useRef<WavRecorder | null>(null);
   const live = useLiveVoice(onDone);
 
   useEffect(() => {
@@ -45,28 +45,8 @@ export function VoiceIntake({ loc, onDone }: Props) {
     if (!loc) return needLoc();
     setErr(null);
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const rec = new MediaRecorder(stream);
-      chunks.current = [];
-      rec.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
-      rec.onstop = async () => {
-        stream.getTracks().forEach((tr) => tr.stop());
-        const blob = new Blob(chunks.current, { type: rec.mimeType || "audio/webm" });
-        setBusy(true);
-        try {
-          const form = new FormData();
-          form.append("audio", blob, "voice-note.webm");
-          form.append("lat", String(loc.lat));
-          form.append("lng", String(loc.lng));
-          form.append("location_source", loc.source);
-          onDone(await api.voiceNote(form));
-        } catch (e) {
-          setErr((e as Error).message);
-        } finally {
-          setBusy(false);
-        }
-      };
-      rec.start();
+      const rec = new WavRecorder();
+      await rec.start();
       recRef.current = rec;
       setRecording(true);
     } catch (e) {
@@ -74,9 +54,25 @@ export function VoiceIntake({ loc, onDone }: Props) {
     }
   };
 
-  const stopNote = () => {
-    recRef.current?.stop();
+  const stopNote = async () => {
+    const rec = recRef.current;
+    recRef.current = null;
     setRecording(false);
+    if (!rec || !loc) return;
+    setBusy(true);
+    try {
+      const wav = await rec.stop();
+      const form = new FormData();
+      form.append("audio", wav, "voice-note.wav");
+      form.append("lat", String(loc.lat));
+      form.append("lng", String(loc.lng));
+      form.append("location_source", loc.source);
+      onDone(await api.voiceNote(form));
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const liveActive = live.status === "connecting" || live.status === "live" || live.status === "creating";
@@ -89,7 +85,7 @@ export function VoiceIntake({ loc, onDone }: Props) {
       setErr(null);
       return void live.start(loc);
     }
-    return recording ? stopNote() : void startNote();
+    return recording ? void stopNote() : void startNote();
   };
 
   const label =
