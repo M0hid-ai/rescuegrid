@@ -29,6 +29,23 @@
       "fcm_token": null
     },
     {
+      "id": "boat-2",
+      "name": "Boat-2 (Rescue 1122 boat)",
+      "type": "boat",
+      "skills": [
+        "boat",
+        "water_rescue",
+        "first_aid"
+      ],
+      "capacity": 8,
+      "location": {
+        "lat": 30.905,
+        "lng": 74.37
+      },
+      "status": "available",
+      "fcm_token": null
+    },
+    {
       "id": "med-1",
       "name": "Med-1 (DHQ Kasur ambulance)",
       "type": "medical",

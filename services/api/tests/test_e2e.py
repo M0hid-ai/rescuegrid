@@ -51,10 +51,11 @@ def test_three_photos_to_three_assignments():
             jsonschema.validate(a, schema("assignment"))
         jsonschema.validate(state["plan"], schema("plan"))
 
-        # inside-extent incidents must be served by the boat
+        # inside-extent incidents must be served by a boat team
+        boats = {t["id"] for t in state["teams"] if "boat" in t["skills"]}
         for inc in state["incidents"]:
             if inc["verification"]["satellite_confirmed"]:
-                assert inc["assigned_team"] == "boat-1"
+                assert inc["assigned_team"] in boats
 
 
 def test_replan_on_new_voice_incident_and_team_status():
@@ -66,6 +67,7 @@ def test_replan_on_new_voice_incident_and_team_status():
         assert r.status_code == 200
         assert r.json()["plan"]["plan_version"] == v0 + 1
         assert r.json()["incident"]["source"] == "voice"
+        assert r.json()["incident"]["assigned_team"] in {"boat-1", "boat-2"}  # critical case gets a boat
 
         r = c.post("/teams/rescue-1/status", json={"status": "en_route"})
         assert r.status_code == 200
@@ -111,5 +113,5 @@ def test_voice_note_fallback_runs_pipeline():
         assert inc["media_url"].endswith(".webm")
         assert inc["verification"]["satellite_confirmed"] is True
         assert inc["triage"]["people_count"] == 4
-        assert inc["assigned_team"] == "boat-1"
+        assert inc["assigned_team"] in {"boat-1", "boat-2"}
         assert c.post("/voice/note", files={"audio": ("x.txt", b"hi", "text/plain")}, data={"lat": "1", "lng": "1"}).status_code == 415
