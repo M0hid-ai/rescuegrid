@@ -2,7 +2,7 @@ from app.tools.geo import get_layer, haversine_km, verify_location
 
 
 def test_inside_flood_extent():
-    r = verify_location(30.982, 74.468, "flood")
+    r = verify_location(30.962, 74.458, "flood")
     assert r["satellite_confirmed"] is True
     assert r["buildings_nearby"] > 0
     assert r["layer"] in {"mock", "real"}

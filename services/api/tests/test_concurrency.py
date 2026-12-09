@@ -40,7 +40,7 @@ def test_concurrent_reports_get_unique_plan_versions():
         async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
             await c.post("/demo/reset", json={"with_incidents": False})
             v0 = (await c.get("/state")).json()["plan"]["plan_version"]
-            reqs = [c.post("/report", data={"text": f"{n} log chhat par", "lat": "30.98", "lng": str(74.46 + n / 1000)}) for n in range(2, 6)]
+            reqs = [c.post("/report", data={"text": f"{n} log chhat par", "lat": "30.962", "lng": str(74.455 + n / 1000)}) for n in range(2, 6)]
             res = await asyncio.gather(*reqs)
             versions = sorted(r.json()["plan"]["plan_version"] for r in res)
             final = (await c.get("/state")).json()

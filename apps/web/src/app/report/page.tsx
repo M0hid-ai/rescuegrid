@@ -13,8 +13,8 @@ type Loc = { lat: number; lng: number; source: "gps" | "manual" } | null;
 
 // Quick pins inside the demo AOI so a presenter far from Punjab can still report "in" the flood.
 const DEMO_PINS = [
-  { label: "Flooded village, Sutlej bank", lat: 30.985, lng: 74.47 },
-  { label: "School near the river", lat: 30.92, lng: 74.425 },
+  { label: "Flooded village, Sutlej bank", lat: 30.96, lng: 74.46 },
+  { label: "School near the river", lat: 30.926, lng: 74.386 },
   { label: "Roadside camp", lat: 31.09, lng: 74.39 },
 ];
 

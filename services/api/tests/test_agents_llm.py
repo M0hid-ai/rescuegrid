@@ -65,7 +65,7 @@ def _png() -> bytes:
 def test_report_goes_through_llm_agents(llm_runner):
     with TestClient(app) as c:
         c.post("/demo/reset", json={"with_incidents": False})
-        r = c.post("/report", files={"photo": ("new.png", _png(), "image/png")}, data={"lat": "30.985", "lng": "74.47", "text": "help"})
+        r = c.post("/report", files={"photo": ("new.png", _png(), "image/png")}, data={"lat": "30.962", "lng": "74.458", "text": "help"})
         assert r.status_code == 200, r.text
         body = r.json()
         assert body["triage_source"] == "gemini"

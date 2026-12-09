@@ -83,7 +83,7 @@ def test_report_requires_location_and_content():
     with TestClient(app) as c:
         assert c.post("/report", data={"text": "help"}).status_code == 422
         assert c.post("/report", data={"lat": "31.0", "lng": "74.4"}).status_code == 422
-        r = c.post("/report", data={"text": "5 log kamar tak pani", "lat": "31.03", "lng": "74.43"})
+        r = c.post("/report", data={"text": "5 log kamar tak pani", "lat": "30.962", "lng": "74.458"})
         assert r.status_code == 200
         assert r.json()["triage_source"] == "mock"
         assert r.json()["incident"]["location"]["source"] == "gps"
@@ -105,7 +105,7 @@ def test_voice_note_fallback_runs_pipeline():
         r = c.post(
             "/voice/note",
             files={"audio": ("note.webm", b"\x1a\x45\xdf\xa3" + b"\x00" * 64, "audio/webm")},
-            data={"lat": "30.985", "lng": "74.47", "transcript": "chhat par 4 log, bachay"},
+            data={"lat": "30.962", "lng": "74.458", "transcript": "chhat par 4 log, bachay"},
         )
         assert r.status_code == 200, r.text
         inc = r.json()["incident"]
