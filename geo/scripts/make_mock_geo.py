@@ -22,35 +22,36 @@ from shapely.ops import unary_union
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "geo" / "exports" / "mock"
 
-# Approximate Sutlej centreline (lng, lat) along the Kasur stretch, NE -> SW.
+# Approximate Sutlej course (lng, lat) from Hussainiwala/Ganda Singh Wala downstream, NE -> SW,
+# traced from the OpenStreetMap basemap, offset slightly onto the Pakistani (west) bank.
 SUTLEJ = [
-    (74.600, 31.085),
-    (74.540, 31.055),
-    (74.480, 31.030),
-    (74.420, 31.000),
-    (74.360, 30.975),
-    (74.300, 30.950),
-    (74.240, 30.915),
-    (74.180, 30.880),
+    (74.660, 31.075),
+    (74.590, 31.050),
+    (74.545, 31.025),
+    (74.508, 30.995),
+    (74.472, 30.960),
+    (74.445, 30.918),
+    (74.424, 30.870),
+    (74.402, 30.815),
 ]
 
-# Extra flooded lobes over low-lying villages (lng, lat, radius_deg).
+# Extra flooded lobes over low-lying villages on the west bank (lng, lat, radius_deg).
 LOBES = [
-    (74.505, 31.070, 0.020),
-    (74.430, 31.025, 0.024),
-    (74.330, 30.985, 0.018),
-    (74.255, 30.940, 0.022),
+    (74.600, 31.060, 0.016),
+    (74.528, 31.040, 0.018),
+    (74.468, 30.982, 0.022),
+    (74.420, 30.920, 0.020),
 ]
 
 # Village "seeds" that make the building grid look plausible (lng, lat, weight).
 VILLAGES = [
     (74.446, 31.116, 1.0),  # Kasur city (outside extent)
-    (74.505, 31.065, 0.7),
-    (74.430, 31.030, 0.8),
-    (74.380, 30.990, 0.5),
-    (74.330, 30.982, 0.6),
-    (74.260, 30.938, 0.6),
-    (74.560, 31.070, 0.4),
+    (74.528, 31.042, 0.8),
+    (74.600, 31.058, 0.5),
+    (74.470, 30.984, 0.8),
+    (74.440, 30.950, 0.5),
+    (74.422, 30.920, 0.7),
+    (74.410, 30.850, 0.4),
 ]
 
 CELL_M = 500.0
