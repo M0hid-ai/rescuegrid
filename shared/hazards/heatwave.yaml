@@ -1,0 +1,38 @@
+# RescueGrid by InitialCommitSiri — hazard config: heatwave (CONFIG PREVIEW).
+id: heatwave
+display_name_en: Heatwave
+display_name_ur: ہیٹ ویو
+status: config_preview
+icon: sun
+description_en: >-
+  Heatstroke cases and people without cooling. Would use MODIS/Landsat land-surface
+  temperature as the hazard layer and Open Buildings for density.
+description_ur: لو لگنے کے کیسز۔ زمینی درجہ حرارت کی سیٹلائٹ تہہ۔
+triage_fields:
+  type: object
+  required: [heatstroke_symptoms, has_shade_or_cooling, water_available]
+  properties:
+    heatstroke_symptoms: {type: string, enum: [none, mild, severe, unconscious]}
+    has_shade_or_cooling: {type: boolean}
+    water_available: {type: boolean}
+severity_rubric:
+  "1": Hot but coping.
+  "2": Mild symptoms, water available.
+  "3": Mild symptoms, no cooling or water.
+  "4": Severe symptoms.
+  "5": Unconscious or vulnerable person with severe symptoms.
+team_types:
+  - {type: medical, skills: [medical, first_aid], capacity: 4, travel_modes: [road]}
+  - {type: cooling_van, skills: [water_distribution, first_aid], capacity: 10, travel_modes: [road]}
+satellite_layer:
+  extent_geojson: geo/exports/heat_lst.geojson
+  buildings_geojson: geo/exports/buildings_grid.geojson
+  source_en: MODIS land-surface temperature (planned)
+priority_weights: {severity: 0.45, people: 0.15, vulnerable: 0.30, minutes_waiting: 0.10, satellite_confirmed: 0.0}
+access_rules:
+  - id: severe_needs_medical
+    when: hazard_field_equals
+    field: heatstroke_symptoms
+    equals: unconscious
+    require_skills: [medical]
+travel_speeds_kmh: {road: 25}

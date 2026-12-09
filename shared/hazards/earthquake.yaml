@@ -1,0 +1,44 @@
+# RescueGrid by InitialCommitSiri — hazard config: earthquake (CONFIG PREVIEW).
+id: earthquake
+display_name_en: Earthquake
+display_name_ur: زلزلہ
+status: config_preview
+icon: quake
+description_en: >-
+  Collapsed structures and trapped people. Would use Sentinel-1 InSAR coherence loss
+  as the damage layer and Open Buildings for density.
+description_ur: منہدم عمارتیں اور پھنسے ہوئے لوگ۔ نقصان کی تہہ کے لیے سیٹلائٹ ریڈار۔
+triage_fields:
+  type: object
+  required: [structure_collapsed, people_trapped, fire_or_gas]
+  properties:
+    structure_collapsed: {type: string, enum: [none, partial, full]}
+    people_trapped: {type: boolean}
+    fire_or_gas: {type: boolean}
+severity_rubric:
+  "1": Cracks only, no injuries.
+  "2": Minor injuries, structure standing.
+  "3": Partial collapse, people can exit.
+  "4": Partial collapse with people trapped.
+  "5": Full collapse with people trapped, or fire/gas leak.
+team_types:
+  - {type: usar, skills: [heavy_rescue, search_dogs, first_aid], capacity: 6, travel_modes: [road]}
+  - {type: medical, skills: [medical, first_aid], capacity: 4, travel_modes: [road]}
+  - {type: fire, skills: [fire, hazmat], capacity: 4, travel_modes: [road]}
+satellite_layer:
+  extent_geojson: geo/exports/earthquake_damage.geojson
+  buildings_geojson: geo/exports/buildings_grid.geojson
+  source_en: Sentinel-1 coherence change (planned)
+priority_weights: {severity: 0.40, people: 0.25, vulnerable: 0.15, minutes_waiting: 0.15, satellite_confirmed: 0.05}
+access_rules:
+  - id: trapped_needs_usar
+    when: hazard_field_equals
+    field: people_trapped
+    equals: true
+    require_skills: [heavy_rescue]
+  - id: fire_needs_fire_team
+    when: hazard_field_equals
+    field: fire_or_gas
+    equals: true
+    require_skills: [fire]
+travel_speeds_kmh: {road: 20}

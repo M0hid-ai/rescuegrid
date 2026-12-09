@@ -1,0 +1,35 @@
+# RescueGrid by InitialCommitSiri — hazard config: road crash (CONFIG PREVIEW).
+id: road_crash
+display_name_en: Road crash
+display_name_ur: سڑک حادثہ
+status: config_preview
+icon: car
+description_en: >-
+  Multi-vehicle crashes on highways. No satellite layer; the road network (Routes API)
+  is the main signal.
+description_ur: شاہراہوں پر حادثات۔ روٹس API سے قریبی ٹیم کا تعین۔
+triage_fields:
+  type: object
+  required: [vehicles_involved, people_trapped_in_vehicle, fire]
+  properties:
+    vehicles_involved: {type: integer, minimum: 1}
+    people_trapped_in_vehicle: {type: boolean}
+    fire: {type: boolean}
+severity_rubric:
+  "1": Damage only.
+  "2": Minor injuries.
+  "3": Serious injury, no entrapment.
+  "4": Entrapment or multiple serious injuries.
+  "5": Fire, entrapment with critical injuries, or mass casualty.
+team_types:
+  - {type: ambulance, skills: [medical, first_aid], capacity: 2, travel_modes: [road]}
+  - {type: extrication, skills: [heavy_rescue, cutting_tools], capacity: 4, travel_modes: [road]}
+satellite_layer: null
+priority_weights: {severity: 0.50, people: 0.25, vulnerable: 0.10, minutes_waiting: 0.15, satellite_confirmed: 0.0}
+access_rules:
+  - id: entrapment_needs_extrication
+    when: hazard_field_equals
+    field: people_trapped_in_vehicle
+    equals: true
+    require_skills: [heavy_rescue]
+travel_speeds_kmh: {road: 50}

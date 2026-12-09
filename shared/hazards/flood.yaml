@@ -1,0 +1,94 @@
+# RescueGrid by InitialCommitSiri — hazard config: riverine flood (LIVE).
+# This is the ONLY place flood-specific triage/priority/dispatch rules live.
+id: flood
+display_name_en: River flood
+display_name_ur: دریائی سیلاب
+status: live
+icon: water
+description_en: >-
+  Riverine flooding. Sentinel-1 radar change detection marks the flood extent;
+  Google Open Buildings counts homes at risk. Incidents inside the extent need a boat.
+description_ur: >-
+  دریائی سیلاب۔ سینٹینل-1 ریڈار سے سیلاب کا علاقہ معلوم ہوتا ہے؛ گوگل اوپن بلڈنگز سے
+  خطرے میں گھروں کی گنتی ہوتی ہے۔ سیلابی علاقے کے اندر کشتی درکار ہے۔
+
+# JSON Schema fragment merged into the Gemini structured-output schema as triage.hazard_fields
+triage_fields:
+  type: object
+  required: [water_level, stranded_on_roof, road_access]
+  properties:
+    water_level:
+      type: string
+      enum: [none, ankle, waist, chest, roof]
+      description: Highest water level visible or reported around the people.
+    stranded_on_roof:
+      type: boolean
+      description: True if people are on a rooftop or other high point, surrounded by water.
+    road_access:
+      type: string
+      enum: [open, partial, cut_off]
+      description: Whether a road vehicle can reach the location.
+
+severity_rubric:
+  "1": Water present but no one at immediate risk; property damage only.
+  "2": Ankle-deep water, people can self-evacuate on foot.
+  "3": Waist-deep water or road partly cut off; people need help within hours.
+  "4": Chest-deep water, road cut off, or vulnerable people trapped.
+  "5": People on rooftops / water at roof level, injuries, or rising water with children/elderly.
+
+intake_hints_en: >-
+  Look for water depth relative to people, doors and roofs; people on rooftops; boats; children,
+  elderly or injured people; whether roads are submerged.
+
+team_types:
+  - {type: boat, skills: [boat, water_rescue, first_aid], capacity: 8, travel_modes: [boat, road]}
+  - {type: medical, skills: [medical, first_aid], capacity: 4, travel_modes: [road]}
+  - {type: heavy_rescue, skills: [heavy_rescue, first_aid], capacity: 6, travel_modes: [road]}
+
+satellite_layer:
+  extent_geojson: geo/exports/flood_extent.geojson
+  buildings_geojson: geo/exports/buildings_grid.geojson
+  extent_mock_geojson: geo/exports/mock/flood_extent.mock.geojson
+  buildings_mock_geojson: geo/exports/mock/buildings_grid.mock.geojson
+  source_en: Sentinel-1 SAR change detection (Earth Engine) + Google Open Buildings v3
+
+priority_weights:
+  severity: 0.35
+  people: 0.25
+  vulnerable: 0.20
+  minutes_waiting: 0.10
+  satellite_confirmed: 0.10
+  people_cap: 10
+  vulnerable_cap: 3
+  waiting_cap_min: 120
+
+access_rules:
+  - id: inside_flood_needs_boat
+    when: inside_extent
+    require_skills: [boat]
+    travel_mode: boat
+    description_en: Incidents inside the satellite flood extent can only be reached by boat.
+  - id: road_cut_off_needs_boat
+    when: hazard_field_equals
+    field: road_access
+    equals: cut_off
+    require_skills: [boat]
+    travel_mode: boat
+    description_en: Reporter says the road is cut off.
+
+travel_speeds_kmh:
+  road: 30
+  boat: 12
+
+voice_questions_en:
+  - Where are you? Can you share your location or name the nearest village?
+  - How many people are with you?
+  - Is anyone injured?
+  - Are there children, elderly, pregnant or disabled people with you?
+  - How high is the water — ankle, waist, chest, or up to the roof?
+voice_questions_ur:
+  - آپ کہاں ہیں؟ قریبی گاؤں کا نام بتائیں۔
+  - آپ کے ساتھ کتنے لوگ ہیں؟
+  - کیا کوئی زخمی ہے؟
+  - کیا ساتھ بچے، بزرگ، حاملہ خواتین یا معذور افراد ہیں؟
+  - پانی کتنا اونچا ہے — ٹخنے، کمر، سینے یا چھت تک؟
