@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plan.schema.json",
+  "title": "PlanMeta",
+  "description": "Document meta/plan: the current dispatch plan header.",
+  "type": "object",
+  "required": ["plan_version", "updated_at", "hazard"],
+  "properties": {
+    "plan_version": {"type": "integer", "minimum": 0},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "hazard": {"type": "string"},
+    "unassigned": {"type": "array", "items": {"type": "string"}, "default": []},
+    "trigger": {"type": ["string", "null"], "description": "What caused this re-plan."},
+    "objective": {"type": ["number", "null"]}
+  },
+  "additionalProperties": false
+}

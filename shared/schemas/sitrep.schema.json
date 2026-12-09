@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sitrep.schema.json",
+  "title": "Sitrep",
+  "type": "object",
+  "required": ["id", "created_at", "hazard", "text_en", "text_ur", "stats"],
+  "properties": {
+    "id": {"type": "string"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "hazard": {"type": "string"},
+    "text_en": {"type": "string"},
+    "text_ur": {"type": "string"},
+    "stats": {"$ref": "#/$defs/SitrepStats"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "SitrepStats": {
+      "type": "object",
+      "title": "SitrepStats",
+      "required": ["open", "assigned", "resolved", "people_at_risk"],
+      "properties": {
+        "open": {"type": "integer", "minimum": 0},
+        "assigned": {"type": "integer", "minimum": 0},
+        "resolved": {"type": "integer", "minimum": 0},
+        "people_at_risk": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    }
+  }
+}

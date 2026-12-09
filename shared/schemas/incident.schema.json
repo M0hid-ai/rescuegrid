@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "incident.schema.json",
+  "title": "Incident",
+  "description": "A single emergency report after intake, verification and prioritisation.",
+  "type": "object",
+  "required": ["id", "hazard", "created_at", "source", "location", "status"],
+  "properties": {
+    "id": {"type": "string"},
+    "hazard": {"type": "string", "description": "Hazard config id, e.g. the key of a file in shared/hazards/."},
+    "created_at": {"type": "string", "format": "date-time"},
+    "source": {"type": "string", "enum": ["photo", "voice", "text"]},
+    "media_url": {"type": ["string", "null"]},
+    "transcript": {"type": ["string", "null"]},
+    "reporter_text": {"type": ["string", "null"]},
+    "location": {"$ref": "#/$defs/IncidentLocation"},
+    "triage": {"anyOf": [{"$ref": "#/$defs/Triage"}, {"type": "null"}]},
+    "verification": {"anyOf": [{"$ref": "#/$defs/Verification"}, {"type": "null"}]},
+    "priority": {"anyOf": [{"$ref": "#/$defs/Priority"}, {"type": "null"}]},
+    "status": {"type": "string", "enum": ["new", "verified", "assigned", "en_route", "on_scene", "resolved"]},
+    "assigned_team": {"type": ["string", "null"]}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "IncidentLocation": {
+      "type": "object",
+      "title": "IncidentLocation",
+      "required": ["lat", "lng", "source"],
+      "properties": {
+        "lat": {"type": "number", "minimum": -90, "maximum": 90},
+        "lng": {"type": "number", "minimum": -180, "maximum": 180},
+        "source": {"type": "string", "enum": ["gps", "exif", "manual"]}
+      },
+      "additionalProperties": false
+    },
+    "Triage": {
+      "type": "object",
+      "title": "Triage",
+      "description": "Common triage fields plus hazard_fields, whose shape is defined by the hazard config's triage_fields.",
+      "required": ["people_count", "vulnerable", "severity", "confidence", "summary_en", "summary_ur"],
+      "properties": {
+        "hazard_fields": {"type": "object", "additionalProperties": true, "default": {}},
+        "people_count": {"type": "integer", "minimum": 0},
+        "vulnerable": {"type": "array", "items": {"type": "string", "enum": ["child", "elderly", "pregnant", "disabled", "injured", "sick"]}},
+        "severity": {"type": "integer", "minimum": 1, "maximum": 5},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "summary_en": {"type": "string"},
+        "summary_ur": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "Verification": {
+      "type": "object",
+      "title": "Verification",
+      "required": ["satellite_confirmed", "buildings_nearby", "layer"],
+      "properties": {
+        "satellite_confirmed": {"type": "boolean"},
+        "buildings_nearby": {"type": "integer", "minimum": 0},
+        "layer": {"type": "string", "description": "Which exported layer was used, e.g. 'real' or 'mock'."}
+      },
+      "additionalProperties": false
+    },
+    "Priority": {
+      "type": "object",
+      "title": "Priority",
+      "required": ["score", "rank", "rationale_en", "rationale_ur"],
+      "properties": {
+        "score": {"type": "number", "minimum": 0, "maximum": 1},
+        "rank": {"type": "integer", "minimum": 1},
+        "rationale_en": {"type": "string"},
+        "rationale_ur": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

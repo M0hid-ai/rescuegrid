@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hazard.schema.json",
+  "title": "HazardConfig",
+  "description": "Hazard configuration loaded from shared/hazards/*.yaml. Drives triage, verification, priority and dispatch.",
+  "type": "object",
+  "required": ["id", "display_name_en", "display_name_ur", "status", "triage_fields", "severity_rubric", "team_types", "priority_weights", "access_rules"],
+  "properties": {
+    "id": {"type": "string"},
+    "display_name_en": {"type": "string"},
+    "display_name_ur": {"type": "string"},
+    "status": {"type": "string", "enum": ["live", "config_preview"]},
+    "description_en": {"type": "string"},
+    "description_ur": {"type": "string"},
+    "icon": {"type": "string"},
+    "triage_fields": {"type": "object", "description": "JSON Schema fragment (object with properties/required) for hazard-specific Gemini structured output.", "additionalProperties": true},
+    "severity_rubric": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Keys '1'..'5' to a description of that severity."},
+    "team_types": {"type": "array", "items": {"$ref": "#/$defs/TeamType"}},
+    "satellite_layer": {"anyOf": [{"$ref": "#/$defs/SatelliteLayer"}, {"type": "null"}]},
+    "priority_weights": {"$ref": "#/$defs/PriorityWeights"},
+    "access_rules": {"type": "array", "items": {"$ref": "#/$defs/AccessRule"}},
+    "travel_speeds_kmh": {"type": "object", "additionalProperties": {"type": "number"}},
+    "intake_hints_en": {"type": "string"},
+    "voice_questions_en": {"type": "array", "items": {"type": "string"}},
+    "voice_questions_ur": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "TeamType": {
+      "type": "object",
+      "title": "TeamType",
+      "required": ["type", "skills", "capacity", "travel_modes"],
+      "properties": {
+        "type": {"type": "string"},
+        "skills": {"type": "array", "items": {"type": "string"}},
+        "capacity": {"type": "integer", "minimum": 1},
+        "travel_modes": {"type": "array", "items": {"type": "string", "enum": ["road", "boat", "air", "foot"]}}
+      },
+      "additionalProperties": false
+    },
+    "SatelliteLayer": {
+      "type": "object",
+      "title": "SatelliteLayer",
+      "required": ["extent_geojson", "buildings_geojson"],
+      "properties": {
+        "extent_geojson": {"type": "string"},
+        "buildings_geojson": {"type": "string"},
+        "extent_mock_geojson": {"type": "string"},
+        "buildings_mock_geojson": {"type": "string"},
+        "source_en": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "PriorityWeights": {
+      "type": "object",
+      "title": "PriorityWeights",
+      "required": ["severity", "people", "vulnerable", "minutes_waiting", "satellite_confirmed"],
+      "properties": {
+        "severity": {"type": "number", "minimum": 0},
+        "people": {"type": "number", "minimum": 0},
+        "vulnerable": {"type": "number", "minimum": 0},
+        "minutes_waiting": {"type": "number", "minimum": 0},
+        "satellite_confirmed": {"type": "number", "minimum": 0},
+        "people_cap": {"type": "integer", "minimum": 1, "default": 10},
+        "vulnerable_cap": {"type": "integer", "minimum": 1, "default": 3},
+        "waiting_cap_min": {"type": "integer", "minimum": 1, "default": 120}
+      },
+      "additionalProperties": false
+    },
+    "AccessRule": {
+      "type": "object",
+      "title": "AccessRule",
+      "description": "If `when` holds for an incident, only teams having all `require_skills` may serve it.",
+      "required": ["id", "when", "require_skills"],
+      "properties": {
+        "id": {"type": "string"},
+        "when": {"type": "string", "enum": ["inside_extent", "outside_extent", "hazard_field_equals", "always"]},
+        "field": {"type": "string"},
+        "equals": {},
+        "require_skills": {"type": "array", "items": {"type": "string"}},
+        "travel_mode": {"type": "string", "enum": ["road", "boat", "air", "foot"]},
+        "description_en": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

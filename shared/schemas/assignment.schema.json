@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "assignment.schema.json",
+  "title": "Assignment",
+  "type": "object",
+  "required": ["id", "team_id", "stops", "created_at", "plan_version"],
+  "properties": {
+    "id": {"type": "string"},
+    "team_id": {"type": "string"},
+    "stops": {"type": "array", "items": {"$ref": "#/$defs/Stop"}},
+    "route_polyline": {"type": ["string", "null"], "description": "Encoded polyline (Google format) or null."},
+    "path": {"type": "array", "items": {"$ref": "#/$defs/PathPoint"}, "description": "Ordered points depot→stops for drawing, with leg mode."},
+    "created_at": {"type": "string", "format": "date-time"},
+    "plan_version": {"type": "integer", "minimum": 0}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Stop": {
+      "type": "object",
+      "title": "Stop",
+      "required": ["incident_id", "eta_min", "travel_mode"],
+      "properties": {
+        "incident_id": {"type": "string"},
+        "eta_min": {"type": "number", "minimum": 0},
+        "travel_mode": {"type": "string", "enum": ["road", "boat"]},
+        "lat": {"type": ["number", "null"]},
+        "lng": {"type": ["number", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "PathPoint": {
+      "type": "object",
+      "title": "PathPoint",
+      "required": ["lat", "lng", "mode"],
+      "properties": {
+        "lat": {"type": "number"},
+        "lng": {"type": "number"},
+        "mode": {"type": "string", "enum": ["road", "boat", "start"]}
+      },
+      "additionalProperties": false
+    }
+  }
+}
