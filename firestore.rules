@@ -1,0 +1,14 @@
+rules_version = '2';
+// RescueGrid by InitialCommitSiri — DEMO RULES.
+// Browsers only READ (live listeners for the dashboard and team pages).
+// All writes go through the FastAPI backend with firebase-admin, which bypasses these rules.
+// This is deliberately permissive for reads so the hackathon demo works with Anonymous Auth or none.
+// Before any real deployment: require auth for reads and scope team pages to their own team.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{collection}/{docId} {
+      allow read: if collection in ['incidents', 'teams', 'assignments', 'sitreps', 'meta'];
+      allow write: if false;
+    }
+  }
+}
