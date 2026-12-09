@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# RescueGrid by InitialCommitSiri — deploy the FastAPI + ADK backend to Cloud Run (free tier settings).
+#
+# Prereqs (one time):  gcloud auth login && gcloud config set project <PROJECT_ID>
+# Usage:               bash scripts/deploy_api.sh
+# Reads .env at the repo root (GEMINI_API_KEY, GOOGLE_ROUTES_API_KEY, GCP_PROJECT_ID, USE_FIRESTORE, ...).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+source "$ROOT/scripts/_env.sh"
+load_dotenv "$ROOT/.env"
+
+command -v gcloud >/dev/null || { echo "gcloud not found: install https://cloud.google.com/sdk/docs/install"; exit 1; }
+PROJECT="${GCP_PROJECT_ID:-$(gcloud config get-value project 2>/dev/null)}"
+[ -n "$PROJECT" ] || { echo "Set GCP_PROJECT_ID in .env or run: gcloud config set project <id>"; exit 1; }
+REGION="${REGION:-us-central1}"
+SERVICE="${SERVICE:-rescuegrid-api}"
+USE_FS="${USE_FIRESTORE:-0}"
+
+echo "Project: $PROJECT  Region: $REGION  Service: $SERVICE  Firestore: $USE_FS"
+gcloud auth print-access-token >/dev/null 2>&1 || { echo "Not logged in: run gcloud auth login"; exit 1; }
+
+# Free-tier services only (no billing changes).
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project "$PROJECT"
+if [ "$USE_FS" = "1" ]; then
+  gcloud services enable firestore.googleapis.com --project "$PROJECT"
+  gcloud firestore databases describe --project "$PROJECT" >/dev/null 2>&1 || \
+    gcloud firestore databases create --location="${FIRESTORE_LOCATION:-nam5}" --project "$PROJECT"
+fi
+
+# Stage a minimal build context with the Dockerfile at its root.
+STAGE="$(mktemp -d)"
+trap 'rm -rf "$STAGE"' EXIT
+mkdir -p "$STAGE/services/api" "$STAGE/geo"
+cp -r "$ROOT/shared" "$STAGE/shared"
+cp -r "$ROOT/demo" "$STAGE/demo"
+cp -r "$ROOT/geo/exports" "$STAGE/geo/exports"
+cp -r "$ROOT/services/api/app" "$STAGE/services/api/app"
+cp "$ROOT/services/api/requirements.txt" "$STAGE/services/api/requirements.txt"
+cp "$ROOT/services/api/Dockerfile" "$STAGE/Dockerfile"
+find "$STAGE" -name "__pycache__" -type d -prune -exec rm -rf {} +
+
+# Env vars via a temp file (keeps secrets off the command line and out of the repo).
+ENVFILE="$STAGE/.cloudrun-env.yaml"
+{
+  echo "DEMO_CACHE: \"${DEMO_CACHE:-1}\""
+  echo "HAZARD: \"${HAZARD:-flood}\""
+  echo "USE_FIRESTORE: \"$USE_FS\""
+  echo "GCP_PROJECT_ID: \"$PROJECT\""
+  echo "CORS_ORIGINS: \"${CORS_ORIGINS_PROD:-https://$PROJECT.web.app,https://$PROJECT.firebaseapp.com,http://localhost:3000}\""
+  [ -n "${GEMINI_MODEL:-}" ] && echo "GEMINI_MODEL: \"$GEMINI_MODEL\""
+  [ -n "${GEMINI_LIVE_MODEL:-}" ] && echo "GEMINI_LIVE_MODEL: \"$GEMINI_LIVE_MODEL\""
+  [ -n "${GEMINI_API_KEY:-}" ] && echo "GEMINI_API_KEY: \"$GEMINI_API_KEY\""
+  [ -n "${GOOGLE_ROUTES_API_KEY:-}" ] && echo "GOOGLE_ROUTES_API_KEY: \"$GOOGLE_ROUTES_API_KEY\""
+} > "$ENVFILE"
+
+# The in-memory store needs exactly one instance; Firestore mode can scale.
+MAXI=1; [ "$USE_FS" = "1" ] && MAXI=3
+gcloud run deploy "$SERVICE" \
+  --project "$PROJECT" --region "$REGION" \
+  --source "$STAGE" \
+  --allow-unauthenticated \
+  --env-vars-file "$ENVFILE" \
+  --memory 1Gi --cpu 1 --timeout 120 \
+  --min-instances 0 --max-instances "$MAXI" \
+  --quiet
+
+URL="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format='value(status.url)')"
+echo
+echo "API deployed: $URL"
+echo "Health:       curl $URL/health"
+echo "Next:         API_URL=$URL bash scripts/deploy_web.sh"
