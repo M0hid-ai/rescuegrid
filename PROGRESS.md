@@ -48,3 +48,9 @@ One entry per phase.
 - **Mocked:** Live is untestable tonight (key 401, BLOCKERS #1). The voice-note path runs end to end on mock triage.
 - **Tests:** 33 passed (incl. LiveConnectConfig / CreateAuthTokenConfig validation against SDK types, voice-note e2e).
 
+## Phase 6: Deploy (scripts ready, not deployed)
+- `scripts/deploy_api.sh`: stages a minimal context and runs `gcloud run deploy --source` (free-tier services only, min 0 / max 1 instance, secrets via a temp env file). Prints the URL.
+- `scripts/deploy_web.sh`: writes `NEXT_PUBLIC_*` from `.env`, runs `npm ci && npm run build`, then `firebase deploy --only hosting` (+ Firestore rules when `USE_FIRESTORE=1`).
+- Verified: the staged build context runs the app standalone (health, reset, cache hits, media). Bash syntax checked; `.env` loader tested.
+- **Blocked:** gcloud and firebase CLIs not installed or logged in (BLOCKERS #3, exact steps there). No live URLs yet.
+
