@@ -101,7 +101,7 @@ export default function CommandPage() {
             selectedId={selected}
             onSelect={setSelected}
           />
-          <div className="pointer-events-none absolute top-2 left-2 z-[500] flex max-w-[70%] flex-col gap-1">
+          <div className="pointer-events-none absolute top-2 right-2 z-[500] items-end flex max-w-[70%] flex-col gap-1">
             <div className="pointer-events-auto rounded bg-paper/95 px-2.5 py-1.5 text-[11px] shadow">
               <div className={`mb-1 font-semibold text-ink ${lang === "ur" ? "urdu" : ""}`}>{(lang === "ur" ? scenario?.title_ur : scenario?.title_en) ?? hazardCfg?.display_name_en ?? "—"}</div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-2">
