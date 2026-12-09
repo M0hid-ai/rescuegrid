@@ -1,0 +1,165 @@
+{
+  "_about": "RescueGrid by InitialCommitSiri — demo seed for the Punjab river floods (Kasur / Sutlej, Aug–Sep 2025). Teams and three demo incidents. Coordinates are approximate.",
+  "hazard": "flood",
+  "teams": [
+    {
+      "id": "boat-1",
+      "name": "Boat-1 (Rescue 1122 boat)",
+      "type": "boat",
+      "skills": [
+        "boat",
+        "water_rescue",
+        "first_aid"
+      ],
+      "capacity": 8,
+      "location": {
+        "lat": 31.072,
+        "lng": 74.455
+      },
+      "status": "available",
+      "fcm_token": null
+    },
+    {
+      "id": "med-1",
+      "name": "Med-1 (DHQ Kasur ambulance)",
+      "type": "medical",
+      "skills": [
+        "medical",
+        "first_aid"
+      ],
+      "capacity": 4,
+      "location": {
+        "lat": 31.118,
+        "lng": 74.452
+      },
+      "status": "available",
+      "fcm_token": null
+    },
+    {
+      "id": "rescue-1",
+      "name": "Rescue-1 (heavy rescue truck)",
+      "type": "heavy_rescue",
+      "skills": [
+        "heavy_rescue",
+        "first_aid"
+      ],
+      "capacity": 6,
+      "location": {
+        "lat": 31.112,
+        "lng": 74.438
+      },
+      "status": "available",
+      "fcm_token": null
+    }
+  ],
+  "demo_incidents": [
+    {
+      "key": "rooftop",
+      "photo": "demo/photos/01_rooftop.jpg",
+      "source": "photo",
+      "location": {
+        "lat": 31.027,
+        "lng": 74.431
+      },
+      "reporter_text": "Hamara ghar doob gaya hai, hum chhat par hain. Bachay saath hain.",
+      "minutes_ago": 35,
+      "triage": {
+        "hazard_fields": {
+          "water_level": "roof",
+          "stranded_on_roof": true,
+          "road_access": "cut_off"
+        },
+        "people_count": 6,
+        "vulnerable": [
+          "child",
+          "elderly"
+        ],
+        "severity": 5,
+        "confidence": 0.86,
+        "summary_en": "Family of six stranded on a rooftop with water at roof level; two children and an elderly man; road cut off.",
+        "summary_ur": "چھ افراد کا خاندان چھت پر پھنسا ہے، پانی چھت تک ہے؛ دو بچے اور ایک بزرگ؛ سڑک کٹ چکی ہے۔"
+      }
+    },
+    {
+      "key": "village_street",
+      "photo": "demo/photos/02_village_street.jpg",
+      "source": "photo",
+      "location": {
+        "lat": 31.067,
+        "lng": 74.507
+      },
+      "reporter_text": "Gali mein kamar tak pani hai, budhi amma chal nahi sakti.",
+      "minutes_ago": 20,
+      "triage": {
+        "hazard_fields": {
+          "water_level": "waist",
+          "stranded_on_roof": false,
+          "road_access": "partial"
+        },
+        "people_count": 2,
+        "vulnerable": [
+          "elderly",
+          "disabled"
+        ],
+        "severity": 4,
+        "confidence": 0.78,
+        "summary_en": "Waist-deep water in a village street; an elderly woman who cannot walk and her son need evacuation.",
+        "summary_ur": "گاؤں کی گلی میں کمر تک پانی؛ ایک بزرگ خاتون جو چل نہیں سکتیں اور ان کے بیٹے کو نکالنا ہے۔"
+      }
+    },
+    {
+      "key": "injured_roadside",
+      "photo": "demo/photos/03_injured_roadside.jpg",
+      "source": "photo",
+      "location": {
+        "lat": 31.095,
+        "lng": 74.385
+      },
+      "reporter_text": "Road ke kinare log jama hain, ek admi zakhmi hai.",
+      "minutes_ago": 10,
+      "triage": {
+        "hazard_fields": {
+          "water_level": "ankle",
+          "stranded_on_roof": false,
+          "road_access": "open"
+        },
+        "people_count": 4,
+        "vulnerable": [
+          "injured"
+        ],
+        "severity": 3,
+        "confidence": 0.81,
+        "summary_en": "Four displaced people gathered by the roadside outside the flood; one man with a leg injury needs medical care.",
+        "summary_ur": "سیلاب سے باہر سڑک کنارے چار بے گھر افراد؛ ایک شخص کی ٹانگ زخمی ہے، طبی امداد درکار ہے۔"
+      }
+    }
+  ],
+  "replay_incidents": [
+    {
+      "key": "voice_school",
+      "source": "voice",
+      "location": {
+        "lat": 30.985,
+        "lng": 74.333
+      },
+      "transcript": "Assalam o alaikum, hum school ki chhat par hain, 12 log hain, pani seene tak hai, do hamla aurtein hain.",
+      "minutes_ago": 0,
+      "triage": {
+        "hazard_fields": {
+          "water_level": "chest",
+          "stranded_on_roof": true,
+          "road_access": "cut_off"
+        },
+        "people_count": 12,
+        "vulnerable": [
+          "pregnant",
+          "child"
+        ],
+        "severity": 5,
+        "confidence": 0.74,
+        "summary_en": "Twelve people on a school roof with chest-deep water; two pregnant women and children.",
+        "summary_ur": "اسکول کی چھت پر بارہ افراد، پانی سینے تک؛ دو حاملہ خواتین اور بچے۔"
+      }
+    }
+  ]
+}

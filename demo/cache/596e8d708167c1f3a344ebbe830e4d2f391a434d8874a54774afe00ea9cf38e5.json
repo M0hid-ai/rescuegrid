@@ -1,0 +1,23 @@
+{
+  "triage": {
+    "hazard_fields": {
+      "water_level": "roof",
+      "stranded_on_roof": true,
+      "road_access": "cut_off"
+    },
+    "people_count": 6,
+    "vulnerable": [
+      "child",
+      "elderly"
+    ],
+    "severity": 5,
+    "confidence": 0.86,
+    "summary_en": "Family of six stranded on a rooftop with water at roof level; two children and an elderly man; road cut off.",
+    "summary_ur": "چھ افراد کا خاندان چھت پر پھنسا ہے، پانی چھت تک ہے؛ دو بچے اور ایک بزرگ؛ سڑک کٹ چکی ہے۔"
+  },
+  "_meta": {
+    "photo": "demo/photos/01_rooftop.jpg",
+    "source": "seed.json (hand-checked)",
+    "hazard": "flood"
+  }
+}

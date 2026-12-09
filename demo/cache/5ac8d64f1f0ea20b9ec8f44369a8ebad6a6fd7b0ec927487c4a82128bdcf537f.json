@@ -1,0 +1,22 @@
+{
+  "triage": {
+    "hazard_fields": {
+      "water_level": "ankle",
+      "stranded_on_roof": false,
+      "road_access": "open"
+    },
+    "people_count": 4,
+    "vulnerable": [
+      "injured"
+    ],
+    "severity": 3,
+    "confidence": 0.81,
+    "summary_en": "Four displaced people gathered by the roadside outside the flood; one man with a leg injury needs medical care.",
+    "summary_ur": "سیلاب سے باہر سڑک کنارے چار بے گھر افراد؛ ایک شخص کی ٹانگ زخمی ہے، طبی امداد درکار ہے۔"
+  },
+  "_meta": {
+    "photo": "demo/photos/03_injured_roadside.jpg",
+    "source": "seed.json (hand-checked)",
+    "hazard": "flood"
+  }
+}

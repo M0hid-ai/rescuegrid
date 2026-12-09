@@ -84,7 +84,7 @@ def building_grid(extent):
                     density += w * math.exp(-((d / 1.6) ** 2))
                 # deterministic jitter so the grid isn't perfectly smooth
                 jitter = ((row * 7919 + col * 104729) % 17) / 17.0
-                count = int(round(220 * density + 6 * jitter))
+                count = int(round(90 * density + 4 * jitter))
                 if count > 0:
                     features.append(
                         {

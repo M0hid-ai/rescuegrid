@@ -1,0 +1,23 @@
+{
+  "triage": {
+    "hazard_fields": {
+      "water_level": "waist",
+      "stranded_on_roof": false,
+      "road_access": "partial"
+    },
+    "people_count": 2,
+    "vulnerable": [
+      "elderly",
+      "disabled"
+    ],
+    "severity": 4,
+    "confidence": 0.78,
+    "summary_en": "Waist-deep water in a village street; an elderly woman who cannot walk and her son need evacuation.",
+    "summary_ur": "گاؤں کی گلی میں کمر تک پانی؛ ایک بزرگ خاتون جو چل نہیں سکتیں اور ان کے بیٹے کو نکالنا ہے۔"
+  },
+  "_meta": {
+    "photo": "demo/photos/02_village_street.jpg",
+    "source": "seed.json (hand-checked)",
+    "hazard": "flood"
+  }
+}
