@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* RescueGrid by InitialCommitSiri — ops palette */
+:root {
+  --ink: #111827;
+  --ink-2: #374151;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --paper: #ffffff;
+  --canvas: #f3f4f6;
+  --signal: #d9480f;
+  --water: #1c64f2;
+  --p1: #c92a2a;
+  --p2: #e8590c;
+  --p3: #f08c00;
+  --p4: #2b8a3e;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-canvas: var(--canvas);
+  --color-signal: var(--signal);
+  --color-water: var(--water);
+  --color-p1: var(--p1);
+  --color-p2: var(--p2);
+  --color-p3: var(--p3);
+  --color-p4: var(--p4);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+  --font-urdu: var(--font-nastaliq);
+}
+
+html,
+body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+}
+
+.urdu {
+  font-family: var(--font-nastaliq), "Jameel Noori Nastaleeq", serif;
+  direction: rtl;
+  line-height: 2.1;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes plan-flash {
+  0% { background-color: var(--signal); color: white; }
+  100% { background-color: transparent; }
+}
+.plan-flash {
+  animation: plan-flash 1.6s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-flash { animation: none; outline: 2px solid var(--signal); }
+}
+
+/* Leaflet needs its own stylesheet; keep the map container clean */
+.leaflet-container {
+  font-family: inherit;
+  background: #dfe7ef;
+}
