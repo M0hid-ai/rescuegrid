@@ -70,8 +70,8 @@ def get_settings() -> Settings:
     return Settings(
         root=ROOT,
         gemini_api_key=os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or None,
-        gemini_model=os.getenv("GEMINI_MODEL") or "gemini-2.5-flash",
-        gemini_live_model=os.getenv("GEMINI_LIVE_MODEL") or "gemini-live-2.5-flash-preview",
+        gemini_model=os.getenv("GEMINI_MODEL") or "gemini-3.8-flash",
+        gemini_live_model=os.getenv("GEMINI_LIVE_MODEL") or "gemini-3.1-flash-live-preview",
         demo_cache=_flag("DEMO_CACHE", True),
         mock_gemini=_flag("MOCK_GEMINI", False),
         hazard=os.getenv("HAZARD") or "flood",
