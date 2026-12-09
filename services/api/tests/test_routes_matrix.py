@@ -33,8 +33,9 @@ def test_parses_routes_response_and_caches(monkeypatch, routes_on):
         assert "duration" in headers["X-Goog-FieldMask"]
         assert json["routingPreference"] == "TRAFFIC_UNAWARE"
         body = [
-            {"originIndex": 0, "destinationIndex": 0, "duration": "600s", "condition": "ROUTE_EXISTS"},
+            {"originIndex": 0, "destinationIndex": 1, "duration": "600s", "condition": "ROUTE_EXISTS"},
             {"originIndex": 1, "destinationIndex": 0, "duration": "720s", "condition": "ROUTE_EXISTS"},
+            {"originIndex": 0, "destinationIndex": 0, "condition": "ROUTE_EXISTS"},
         ]
         return httpx.Response(200, json=body, request=httpx.Request("POST", url))
 
