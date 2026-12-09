@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import AsyncGenerator
 
 from google.adk.agents import BaseAgent
@@ -19,5 +20,6 @@ class DispatchAgent(BaseAgent):
     async def _run_async_impl(self, ctx: InvocationContext) -> AsyncGenerator[Event, None]:
         hazard = get_hazard(ctx.session.state["hazard"])
         trigger = ctx.session.state.get("trigger", "dispatch")
-        plan = replan(get_store(), hazard, trigger)
+        # OR-Tools runs for ~2 s; keep the event loop free for polling and other requests.
+        plan = await asyncio.to_thread(replan, get_store(), hazard, trigger)
         yield Event(author=self.name, invocation_id=ctx.invocation_id, actions=EventActions(state_delta={"plan": plan}))
