@@ -77,5 +77,6 @@ export const api = {
     req<{ team: Team; plan: PlanMeta }>(`/teams/${encodeURIComponent(id)}/status`, json({ status, incident_id })),
   fcmToken: (id: string, token: string) => req<{ ok: boolean }>(`/teams/${encodeURIComponent(id)}/fcm-token`, json({ token })),
   sitrep: () => req<{ sitrep: Sitrep; source: string }>("/sitrep", { method: "POST" }),
+  seed: () => req<{ hazard: string; scenario?: { title_en: string; title_ur: string; center: { lat: number; lng: number }; zoom: number } }>("/demo/seed"),
   reset: (with_incidents = true) => req<{ ok: boolean }>("/demo/reset", json({ with_incidents })),
 };

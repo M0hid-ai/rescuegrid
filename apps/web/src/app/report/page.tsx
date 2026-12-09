@@ -31,7 +31,7 @@ function Confirmation({ r, onAgain }: { r: IngestResult; onAgain: () => void }) 
           <p className="urdu text-ink-2">{inc.triage?.summary_ur}</p>
           <p className="text-xs text-muted">
             Reference {inc.id} · priority #{inc.priority?.rank} ({inc.priority?.score?.toFixed(2)}) ·{" "}
-            {inc.verification?.satellite_confirmed ? "inside satellite flood map" : "outside satellite flood map"} ·{" "}
+            {inc.verification?.satellite_confirmed ? "inside the satellite hazard map" : "outside the satellite hazard map"} ·{" "}
             {inc.assigned_team ? `team ${inc.assigned_team} assigned` : "awaiting a team"}
           </p>
           <p className="font-mono text-[10px] text-muted">
@@ -176,7 +176,7 @@ export default function ReportPage() {
           </p>
           <div className="mt-2 h-52 overflow-hidden rounded border border-line" dir="ltr">
             <MapView
-              center={loc ?? DEFAULT_CENTER}
+              center={loc?.source === "gps" ? loc : DEFAULT_CENTER}
               zoom={loc?.source === "gps" ? 13 : 11}
               pin={loc}
               onPick={(lat, lng) => setLoc({ lat, lng, source: "manual" })}

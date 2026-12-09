@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { PoweredBy } from "@/lib/powered";
 import { useLiveState } from "@/lib/useLiveState";
+import type { HazardConfig } from "@/types/contracts";
 
 function Section({ title, right, children, tools }: { title: string; right?: React.ReactNode; children: React.ReactNode; tools?: string[] }) {
   return (
@@ -26,7 +27,7 @@ function Section({ title, right, children, tools }: { title: string; right?: Rea
 }
 
 export default function CommandPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { state, source, error, loading, refresh } = useLiveState(2000);
   const [extent, setExtent] = useState<GeoJSON.FeatureCollection | null>(null);
   const [buildings, setBuildings] = useState<GeoJSON.FeatureCollection | null>(null);
@@ -37,9 +38,17 @@ export default function CommandPage() {
   const [flash, setFlash] = useState(false);
   const lastVersion = useRef<number | null>(null);
 
-  const hazard = state.plan?.hazard ?? "flood";
+  const [hazardCfg, setHazardCfg] = useState<HazardConfig | null>(null);
+  const [scenario, setScenario] = useState<{ title_en: string; title_ur: string } | null>(null);
+  const hazard = state.plan?.hazard ?? null;
 
   useEffect(() => {
+    api.seed().then((s) => setScenario(s.scenario ?? null)).catch(() => setScenario(null));
+  }, []);
+
+  useEffect(() => {
+    if (!hazard) return;
+    api.hazards().then((all) => setHazardCfg(all.find((h) => h.id === hazard) ?? null)).catch(() => setHazardCfg(null));
     api.geo(hazard, "extent").then(setExtent).catch(() => setExtent(null));
     api.geo(hazard, "buildings").then(setBuildings).catch(() => setBuildings(null));
   }, [hazard]);
@@ -94,9 +103,9 @@ export default function CommandPage() {
           />
           <div className="pointer-events-none absolute top-2 left-2 z-[500] flex max-w-[70%] flex-col gap-1">
             <div className="pointer-events-auto rounded bg-paper/95 px-2.5 py-1.5 text-[11px] shadow">
-              <div className="mb-1 font-semibold text-ink">Punjab floods · Kasur / Sutlej</div>
+              <div className={`mb-1 font-semibold text-ink ${lang === "ur" ? "urdu" : ""}`}>{(lang === "ur" ? scenario?.title_ur : scenario?.title_en) ?? hazardCfg?.display_name_en ?? "—"}</div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-2">
-                <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-3.5 bg-water/40 ring-1 ring-water" /> Sentinel-1 flood extent</span>
+                <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-3.5 bg-water/40 ring-1 ring-water" /> {hazardCfg?.satellite_layer ? `${hazardCfg.display_name_en} extent (satellite)` : "No satellite layer"}</span>
                 <label className="flex cursor-pointer items-center gap-1">
                   <input type="checkbox" checked={showBuildings} onChange={(e) => setShowBuildings(e.target.checked)} className="accent-signal" />
                   <span className="inline-block h-2.5 w-3.5 bg-gradient-to-r from-[#ffd8a8] to-[#d9480f]" /> Buildings at risk

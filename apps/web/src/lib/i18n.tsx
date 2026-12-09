@@ -19,7 +19,7 @@ const STRINGS = {
   newSitrep: { en: "Generate sitrep", ur: "نئی رپورٹ" },
   plan: { en: "Plan", ur: "منصوبہ" },
   satConfirmed: { en: "Satellite confirmed", ur: "سیٹلائٹ تصدیق" },
-  notConfirmed: { en: "Outside flood map", ur: "نقشے سے باہر" },
+  notConfirmed: { en: "Outside satellite map", ur: "سیٹلائٹ نقشے سے باہر" },
   people: { en: "people", ur: "افراد" },
   unassigned: { en: "Unassigned", ur: "غیر تفویض" },
   poweredBy: { en: "Show Google tech", ur: "گوگل ٹیکنالوجی دکھائیں" },

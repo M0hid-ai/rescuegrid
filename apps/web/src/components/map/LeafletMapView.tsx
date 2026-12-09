@@ -1,7 +1,8 @@
 "use client";
 // RescueGrid by InitialCommitSiri — Leaflet fallback map (no Google Maps key). Same layers as the Google map.
 import "leaflet/dist/leaflet.css";
-import { CircleMarker, GeoJSON, MapContainer, Polyline, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
+import { useEffect } from "react";
+import { CircleMarker, GeoJSON, MapContainer, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { DEFAULT_CENTER, DEFAULT_ZOOM } from "@/lib/config";
 import { buildingsColor, priorityColor, teamColor } from "@/lib/format";
 import { maxBuildings, routeSegments, type MapViewProps } from "./types";
@@ -12,6 +13,15 @@ function PickHandler({ onPick }: { onPick?: (lat: number, lng: number) => void }
       onPick?.(e.latlng.lat, e.latlng.lng);
     },
   });
+  return null;
+}
+
+/** MapContainer's center is only read on mount; follow later changes (e.g. GPS fix). */
+function Recenter({ lat, lng, zoom }: { lat: number; lng: number; zoom?: number }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView([lat, lng], zoom ?? map.getZoom());
+  }, [map, lat, lng, zoom]);
   return null;
 }
 
@@ -84,6 +94,7 @@ export default function LeafletMapView(p: MapViewProps) {
         <CircleMarker center={[p.pin.lat, p.pin.lng]} radius={10} pathOptions={{ color: "#ffffff", weight: 3, fillColor: "#d9480f", fillOpacity: 1 }} />
       )}
       {p.onPick && <PickHandler onPick={p.onPick} />}
+      {p.center && <Recenter lat={p.center.lat} lng={p.center.lng} zoom={p.zoom} />}
     </MapContainer>
   );
 }

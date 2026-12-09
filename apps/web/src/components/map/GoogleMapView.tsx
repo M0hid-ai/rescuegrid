@@ -25,6 +25,18 @@ function DataLayers({ extent, buildings, showBuildings }: Pick<MapViewProps, "ex
   return null;
 }
 
+function Recenter({ center, zoom }: { center?: { lat: number; lng: number }; zoom?: number }) {
+  const map = useMap();
+  const lat = center?.lat;
+  const lng = center?.lng;
+  useEffect(() => {
+    if (!map || lat == null || lng == null) return;
+    map.panTo({ lat, lng });
+    if (zoom) map.setZoom(zoom);
+  }, [map, lat, lng, zoom]);
+  return null;
+}
+
 function Routes({ assignments, teams }: Pick<MapViewProps, "assignments" | "teams">) {
   const map = useMap();
   useEffect(() => {
@@ -68,6 +80,7 @@ export default function GoogleMapView(p: MapViewProps) {
       >
         <DataLayers extent={p.extent} buildings={p.buildings} showBuildings={p.showBuildings} />
         <Routes assignments={p.assignments} teams={p.teams} />
+        {p.center && <Recenter center={p.center} zoom={p.zoom} />}
         {p.incidents?.map((inc) => (
           <AdvancedMarker key={inc.id} position={{ lat: inc.location.lat, lng: inc.location.lng }} onClick={() => p.onSelect?.(inc.id)} title={inc.triage?.summary_en ?? inc.id}>
             <span
