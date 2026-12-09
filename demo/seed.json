@@ -22,8 +22,8 @@
       ],
       "capacity": 8,
       "location": {
-        "lat": 31.072,
-        "lng": 74.455
+        "lat": 31.085,
+        "lng": 74.52
       },
       "status": "available",
       "fcm_token": null
@@ -67,8 +67,8 @@
       "photo": "demo/photos/01_rooftop.jpg",
       "source": "photo",
       "location": {
-        "lat": 31.027,
-        "lng": 74.431
+        "lat": 30.982,
+        "lng": 74.468
       },
       "reporter_text": "Hamara ghar doob gaya hai, hum chhat par hain. Bachay saath hain.",
       "minutes_ago": 35,
@@ -94,8 +94,8 @@
       "photo": "demo/photos/02_village_street.jpg",
       "source": "photo",
       "location": {
-        "lat": 31.067,
-        "lng": 74.507
+        "lat": 31.04,
+        "lng": 74.528
       },
       "reporter_text": "Gali mein kamar tak pani hai, budhi amma chal nahi sakti.",
       "minutes_ago": 20,
@@ -148,8 +148,8 @@
       "key": "voice_school",
       "source": "voice",
       "location": {
-        "lat": 30.985,
-        "lng": 74.333
+        "lat": 30.92,
+        "lng": 74.425
       },
       "transcript": "Assalam o alaikum, hum school ki chhat par hain, 12 log hain, pani seene tak hai, do hamla aurtein hain.",
       "minutes_ago": 0,
