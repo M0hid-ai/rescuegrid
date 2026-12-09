@@ -95,3 +95,21 @@ def test_health_and_hazards():
         assert [x["id"] for x in hz][0] == "flood"
         assert c.get("/geo/flood/extent").json()["features"]
         assert c.post("/voice/token").json()["mode"] == "unavailable"
+
+
+def test_voice_note_fallback_runs_pipeline():
+    with TestClient(app) as c:
+        c.post("/demo/reset", json={"with_incidents": False})
+        r = c.post(
+            "/voice/note",
+            files={"audio": ("note.webm", b"\x1a\x45\xdf\xa3" + b"\x00" * 64, "audio/webm")},
+            data={"lat": "30.985", "lng": "74.47", "transcript": "chhat par 4 log, bachay"},
+        )
+        assert r.status_code == 200, r.text
+        inc = r.json()["incident"]
+        assert inc["source"] == "voice"
+        assert inc["media_url"].endswith(".webm")
+        assert inc["verification"]["satellite_confirmed"] is True
+        assert inc["triage"]["people_count"] == 4
+        assert inc["assigned_team"] == "boat-1"
+        assert c.post("/voice/note", files={"audio": ("x.txt", b"hi", "text/plain")}, data={"lat": "1", "lng": "1"}).status_code == 415
