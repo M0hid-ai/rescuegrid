@@ -40,3 +40,11 @@ One entry per phase.
 - Fixed during review: mock flood band was ~5 km off the real Sutlej course → realigned; demo points moved; maps follow late GPS fixes; no hardcoded hazard in the dashboard.
 - **Mocked:** Google Maps (no key → Leaflet), Firestore (→ polling).
 
+## Phase 5: Voice (done, live test pending a valid key)
+- `POST /voice/token` mints a single-use Gemini Live **ephemeral token** (v1alpha) locked to `GEMINI_LIVE_MODEL`, a calm bilingual system instruction and the `create_incident` tool (schema built from the hazard's triage fields).
+- Browser (`LiveVoice.tsx`): `@google/genai` Live session with the token, AudioWorklet mic capture → 16 kHz PCM, 24 kHz playback with barge-in, live transcript for caller and agent. On `create_incident` it posts `/voice/incident` with device GPS/pin and returns a tool response, so the agent can confirm to the caller.
+- Fallback: when Gemini is unavailable (checked via `/health`) or Live fails, the mic records a voice note → `POST /voice/note` → IntakeAgent reads the audio → same structured triage.
+- `scripts/check_gemini.py` checks the key, both model IDs and token minting.
+- **Mocked:** Live is untestable tonight (key 401, BLOCKERS #1). The voice-note path runs end to end on mock triage.
+- **Tests:** 33 passed (incl. LiveConnectConfig / CreateAuthTokenConfig validation against SDK types, voice-note e2e).
+
