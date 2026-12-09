@@ -54,3 +54,10 @@ One entry per phase.
 - Verified: the staged build context runs the app standalone (health, reset, cache hits, media). Bash syntax checked; `.env` loader tested.
 - **Blocked:** gcloud and firebase CLIs not installed or logged in (BLOCKERS #3, exact steps there). No live URLs yet.
 
+## Phase 7: Polish (done)
+- `docs/DEMO_SCRIPT.md`: 3-minute script with timings, who does what, exact Urdu line for the live call, and failure fallbacks.
+- `docs/QA_CHECKLIST.md`: device-by-device checklist for Support 2.
+- `demo/CREDITS.md`: placeholder photo credits plus the swap-in procedure.
+- README complete: pitch, problem, how it works, architecture, Google tech table, screenshots, run, fallbacks, deploy, repo map, team.
+- `scripts/demo_replay.py`: plays the demo against the API (doubles as a post-deploy smoke test). It caught a real demo flaw (new critical call unassigned because Boat-1 was full), fixed by adding Boat-2 (DECISIONS #16).
+
