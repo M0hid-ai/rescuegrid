@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 
 from app.store.base import Store
 
@@ -16,6 +17,8 @@ def notify_teams(store: Store, team_ids: list[str], plan_version: int) -> dict:
         from firebase_admin import messaging
     except Exception:
         return {"sent": 0, "skipped": len(team_ids), "reason": "firebase_admin unavailable"}
+    # FCM requires an absolute HTTPS link for web push click-through.
+    origin = (os.getenv("WEB_ORIGIN") or "").rstrip("/")
     sent = 0
     for tid in team_ids:
         team = store.get("teams", tid) or {}
@@ -33,7 +36,9 @@ def notify_teams(store: Store, team_ids: list[str], plan_version: int) -> dict:
                         body=f"{team.get('name', tid)}: {n} stop(s) assigned. Open your team page.",
                     ),
                     data={"team_id": tid, "plan_version": str(plan_version)},
-                    webpush=messaging.WebpushConfig(fcm_options=messaging.WebpushFCMOptions(link=f"/team/?id={tid}")),
+                    webpush=messaging.WebpushConfig(fcm_options=messaging.WebpushFCMOptions(link=f"{origin}/team/?id={tid}"))
+                    if origin.startswith("https://")
+                    else None,
                 )
             )
             sent += 1
