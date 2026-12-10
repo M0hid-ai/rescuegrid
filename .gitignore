@@ -38,3 +38,7 @@ Thumbs.db
 # Runtime
 services/api/.cache/
 *.log
+
+# Vercel staging + link
+.vercel-deploy/
+.vercel

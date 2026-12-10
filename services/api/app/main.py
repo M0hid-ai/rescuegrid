@@ -8,6 +8,7 @@ POST /demo/reset, GET /health.
 
 from __future__ import annotations
 
+import os
 import json
 import logging
 from contextlib import asynccontextmanager
@@ -63,6 +64,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_settings.cors_origins or ["*"],
+    # e.g. https://rescuegrid(-[a-z0-9-]+)?\.vercel\.app for Vercel production + preview URLs
+    allow_origin_regex=os.getenv("CORS_ORIGIN_REGEX") or None,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
