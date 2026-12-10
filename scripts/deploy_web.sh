@@ -38,7 +38,12 @@ FIREBASE_KEYS=""
 } > "$ENV_OUT"
 
 cd "$ROOT/apps/web"
-npm ci --no-audit --no-fund
+# Reinstall only when needed: npm ci wipes node_modules, which breaks a running dev server.
+if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+  npm ci --no-audit --no-fund
+fi
+# Values loaded from .env (e.g. NEXT_PUBLIC_API_URL=http://localhost:8080) would override the file above.
+for v in $(compgen -e | grep "^NEXT_PUBLIC_"); do unset "$v"; done
 npm run build
 cd "$ROOT"
 
