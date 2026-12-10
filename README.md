@@ -4,7 +4,7 @@
 
 RescueGrid is an AI command centre for disaster rescue. People report by photo or by a live Urdu/English voice call. Sentinel-1 radar confirms where the flood actually is. Google ADK agents parse, verify and rank every emergency. Google OR-Tools assigns boats and teams to routes and **re-plans live** as new reports arrive or teams move. Built for the GDG on Campus IST **BuilderSpace** hackathon, around the **Punjab river floods of late August–September 2025** (Sutlej / Ravi / Chenab plains).
 
-> **Live app:** _pending deploy_ · **API:** _pending deploy_ (see [Deploy](#deploy))
+> **Live app:** https://rescuegrid-32c58.web.app/command/ (mirror: https://rescuegrid-two.vercel.app/command/) · **Report:** [/report](https://rescuegrid-32c58.web.app/report/) · **Boat crew:** [/team?id=boat-2](https://rescuegrid-32c58.web.app/team/?id=boat-2) · **API:** https://rescuegrid-api-rpuriwxqpq-uc.a.run.app/health
 
 ![Command dashboard](docs/screenshots/command.png)
 
@@ -103,6 +103,7 @@ bash scripts/dev_web.sh   # Next.js               → http://localhost:3000/comm
 ```bash
 bash scripts/deploy_api.sh                       # Cloud Run (needs gcloud auth + GCP_PROJECT_ID in .env)
 API_URL=<cloud run url> bash scripts/deploy_web.sh   # Firebase Hosting (needs firebase login)
+HOST=vercel API_URL=<cloud run url> bash scripts/deploy_web.sh   # Vercel mirror (needs vercel login)
 ```
 
 Free-tier settings only (min 0 instances, no Vertex AI). Step-by-step setup, including Maps key restrictions and Firestore/FCM: [BLOCKERS.md](BLOCKERS.md#3-deployment-gcloud-and-firebase-clis-not-installed-or-authenticated).

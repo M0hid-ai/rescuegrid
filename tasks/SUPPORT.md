@@ -5,7 +5,7 @@ Hi team! Mohid is writing all the code. This page lists what each of you can do 
 **Deadline:** send everything to Mohid by **Friday afternoon** so it's in before we submit on Friday night.
 **Need help?** Message Mohid in the team chat. If something looks broken, open a GitHub issue (see the end of this page).
 
-The live app link will be added to the top of the README once it is deployed:
+The live app: https://rescuegrid-32c58.web.app/command/ (report page: https://rescuegrid-32c58.web.app/report/). Code:
 https://github.com/M0hid-ai/rescuegrid
 
 ---
