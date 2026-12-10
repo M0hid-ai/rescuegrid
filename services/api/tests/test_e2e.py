@@ -115,3 +115,24 @@ def test_voice_note_fallback_runs_pipeline():
         assert inc["triage"]["people_count"] == 4
         assert inc["assigned_team"] in {"boat-1", "boat-2"}
         assert c.post("/voice/note", files={"audio": ("x.txt", b"hi", "text/plain")}, data={"lat": "1", "lng": "1"}).status_code == 415
+
+
+def test_demo_autoload_on_cold_start(monkeypatch):
+    """With DEMO_AUTOLOAD=1 a fresh process loads the demo incidents and a plan by itself."""
+    import time
+
+    from fastapi.testclient import TestClient
+
+    from app import main
+    from app.store import get_store
+
+    monkeypatch.setenv("DEMO_AUTOLOAD", "1")
+    get_store().clear()
+    with TestClient(main.app) as c:
+        for _ in range(100):
+            state = c.get("/state").json()
+            if state["incidents"] and (state.get("plan") or {}).get("plan_version", 0) >= 1:
+                break
+            time.sleep(0.1)
+        assert len(state["incidents"]) == 3
+        assert state["plan"]["plan_version"] >= 1

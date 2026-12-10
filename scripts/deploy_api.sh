@@ -49,6 +49,7 @@ find "$STAGE" -name "__pycache__" -type d -prune -exec rm -rf {} +
 ENVFILE="$STAGE/.cloudrun-env.yaml"
 {
   echo "DEMO_CACHE: \"${DEMO_CACHE:-1}\""
+  echo "DEMO_AUTOLOAD: \"${DEMO_AUTOLOAD:-1}\""
   echo "HAZARD: \"${HAZARD:-flood}\""
   echo "USE_FIRESTORE: \"$USE_FS\""
   echo "GCP_PROJECT_ID: \"$PROJECT\""

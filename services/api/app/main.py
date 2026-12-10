@@ -8,6 +8,7 @@ POST /demo/reset, GET /health.
 
 from __future__ import annotations
 
+import asyncio
 import os
 import json
 import logging
@@ -46,12 +47,28 @@ def _seed() -> dict:
     return json.loads((_settings.root / "demo" / "seed.json").read_text(encoding="utf-8"))
 
 
+_background: set[asyncio.Task] = set()
+
+
+async def _autoload_demo() -> None:
+    """Load the demo incidents + plan after a cold start, so a fresh visitor never sees an empty board."""
+    try:
+        result = await demo_reset(ResetBody(with_incidents=True, dispatch=True))
+        log.info("Demo autoload: %d incidents", len(result["incidents"]))
+    except Exception:
+        log.exception("Demo autoload failed; press 'Reset demo' on the dashboard")
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     store = get_store()
     if not store.list("teams"):
         reset_to_seed(store, _seed())
         log.info("Seeded teams into %s store", store.kind)
+        if os.getenv("DEMO_AUTOLOAD") == "1":
+            task = asyncio.create_task(_autoload_demo())
+            _background.add(task)
+            task.add_done_callback(_background.discard)
     yield
 
 
