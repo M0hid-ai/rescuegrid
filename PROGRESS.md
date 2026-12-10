@@ -128,6 +128,7 @@ All commands run from the repo root in **Git Bash**.
    services/api/.venv/Scripts/python scripts/demo_replay.py --api <cloud run url>
    ```
    Paste both URLs at the top of `README.md` and in `tasks/SUPPORT.md`, then commit `docs: add live URLs`.
+   Shortcut: `bash scripts/deploy_all.sh` checks logins and billing, deploys both, runs the replay against the live API and resets the demo.
 5. **Maps + Routes keys (10 min).** Create the two restricted keys as listed in BLOCKERS #3 (the browser key is limited to the Maps JavaScript API and your web.app referrers; the server key to the Routes API). Put them in `.env`, set `NEXT_PUBLIC_MAP_PROVIDER=google`, then rerun both deploy scripts.
 6. **Firestore + push (optional, 10 min).** Set `USE_FIRESTORE=1` in `.env`, turn on Anonymous sign-in, create a Web Push certificate and put it in `NEXT_PUBLIC_FIREBASE_VAPID_KEY`, then rerun both deploy scripts. Test it by opening `/team?id=boat-2` on a phone, tapping "Enable push alerts", and changing a team status on the dashboard.
 7. **Real flood map (Support 1, or you, 20 min).** Use Colab (link in BLOCKERS #2), or run it from the terminal:

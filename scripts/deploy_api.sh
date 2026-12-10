@@ -50,12 +50,14 @@ ENVFILE="$STAGE/.cloudrun-env.yaml"
   echo "WEB_ORIGIN: \"${WEB_ORIGIN:-https://$PROJECT.web.app}\""
   [ -n "${GEMINI_MODEL:-}" ] && echo "GEMINI_MODEL: \"$GEMINI_MODEL\""
   [ -n "${GEMINI_LIVE_MODEL:-}" ] && echo "GEMINI_LIVE_MODEL: \"$GEMINI_LIVE_MODEL\""
+  [ -n "${GEMINI_TIMEOUT_S:-}" ] && echo "GEMINI_TIMEOUT_S: \"$GEMINI_TIMEOUT_S\""
   [ -n "${GEMINI_API_KEY:-}" ] && echo "GEMINI_API_KEY: \"$GEMINI_API_KEY\""
   [ -n "${GOOGLE_ROUTES_API_KEY:-}" ] && echo "GOOGLE_ROUTES_API_KEY: \"$GOOGLE_ROUTES_API_KEY\""
 } > "$ENVFILE"
 
-# The in-memory store needs exactly one instance; Firestore mode can scale.
-MAXI=1; [ "$USE_FS" = "1" ] && MAXI=3
+# One instance keeps the in-memory store consistent and the bill inside the free tier.
+# Raise MAX_INSTANCES only with USE_FIRESTORE=1 and a budget that allows it.
+MAXI="${MAX_INSTANCES:-1}"
 gcloud run deploy "$SERVICE" \
   --project "$PROJECT" --region "$REGION" \
   --source "$STAGE" \
@@ -64,6 +66,19 @@ gcloud run deploy "$SERVICE" \
   --memory 1Gi --cpu 1 --timeout 120 \
   --min-instances 0 --max-instances "$MAXI" \
   --quiet
+
+# Keep only the newest images so Artifact Registry stays inside the 0.5 GB free tier.
+POLICY="$STAGE/ar-cleanup.json"
+cat > "$POLICY" <<'JSON'
+[
+  {"name": "keep-newest-2", "action": {"type": "Keep"}, "mostRecentVersions": {"keepCount": 2}},
+  {"name": "delete-rest", "action": {"type": "Delete"}, "condition": {"tagState": "any"}}
+]
+JSON
+gcloud artifacts repositories set-cleanup-policies cloud-run-source-deploy \
+  --project "$PROJECT" --location "$REGION" --policy "$POLICY" --no-dry-run --quiet >/dev/null 2>&1 \
+  && echo "Artifact Registry cleanup policy set (keep newest 2 images)" \
+  || echo "Note: could not set the Artifact Registry cleanup policy; delete old images by hand if storage grows"
 
 URL="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format='value(status.url)')"
 echo
