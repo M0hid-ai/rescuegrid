@@ -27,6 +27,12 @@ if [ "$USE_FS" = "1" ]; then
     gcloud firestore databases create --location="${FIRESTORE_LOCATION:-nam5}" --project "$PROJECT"
 fi
 
+# New projects: source builds run as the Compute default service account, which needs run.builder.
+PNUM="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
+gcloud projects add-iam-policy-binding "$PROJECT" \
+  --member="serviceAccount:${PNUM}-compute@developer.gserviceaccount.com" \
+  --role="roles/run.builder" --condition=None --quiet >/dev/null
+
 # Stage a minimal build context with the Dockerfile at its root.
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
@@ -48,6 +54,7 @@ ENVFILE="$STAGE/.cloudrun-env.yaml"
   echo "GCP_PROJECT_ID: \"$PROJECT\""
   echo "CORS_ORIGINS: \"${CORS_ORIGINS_PROD:-https://$PROJECT.web.app,https://$PROJECT.firebaseapp.com,http://localhost:3000}\""
   echo "WEB_ORIGIN: \"${WEB_ORIGIN:-https://$PROJECT.web.app}\""
+  echo "CORS_ORIGIN_REGEX: '${CORS_ORIGIN_REGEX:-https://rescuegrid(-[a-z0-9-]+)?\\.vercel\\.app}'"
   [ -n "${GEMINI_MODEL:-}" ] && echo "GEMINI_MODEL: \"$GEMINI_MODEL\""
   [ -n "${GEMINI_LIVE_MODEL:-}" ] && echo "GEMINI_LIVE_MODEL: \"$GEMINI_LIVE_MODEL\""
   [ -n "${GEMINI_TIMEOUT_S:-}" ] && echo "GEMINI_TIMEOUT_S: \"$GEMINI_TIMEOUT_S\""
