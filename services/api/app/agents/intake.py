@@ -6,9 +6,9 @@ RescueGrid by InitialCommitSiri. Never infers location from image content.
 from __future__ import annotations
 
 from google.adk.agents import LlmAgent
-from google.genai import types
 
 from app.config import get_settings
+from app.llm.client import generation_config
 from app.llm.schemas import rubric_text, triage_output_schema
 from app.models import HazardConfig
 
@@ -38,5 +38,5 @@ def build_intake_agent(hazard: HazardConfig) -> LlmAgent:
         output_schema=triage_output_schema(hazard),
         output_key="triage",
         include_contents="default",
-        generate_content_config=types.GenerateContentConfig(temperature=0.2),
+        generate_content_config=generation_config(0.2),
     )

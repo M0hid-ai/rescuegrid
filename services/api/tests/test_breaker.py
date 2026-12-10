@@ -40,3 +40,20 @@ def test_network_error_opens_breaker():
     client.record_failure(ConnectionError("down"))
     assert client._state["open_until"] > 0
     _reset()
+
+
+def test_overload_uses_short_cool_off():
+    import time
+
+    _reset()
+    client.record_failure(_ApiError(503))
+    remaining = client._state["open_until"] - time.time()
+    assert 0 < remaining <= client.TRANSIENT_COOL_OFF_S
+    _reset()
+
+
+def test_generation_config_sets_timeout(monkeypatch):
+    monkeypatch.setenv("GEMINI_TIMEOUT_S", "12")
+    cfg = client.generation_config(0.2)
+    assert cfg.temperature == 0.2
+    assert cfg.http_options.timeout == 12000

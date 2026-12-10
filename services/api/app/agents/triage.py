@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from google.adk.agents import LlmAgent
-from google.genai import types
 
 from app.config import get_settings
+from app.llm.client import generation_config
 from app.llm.schemas import RATIONALE_SCHEMA
 
 
@@ -23,5 +23,5 @@ def build_triage_agent() -> LlmAgent:
         output_schema=RATIONALE_SCHEMA,
         output_key="rationale",
         include_contents="none",
-        generate_content_config=types.GenerateContentConfig(temperature=0.3),
+        generate_content_config=generation_config(0.3),
     )
